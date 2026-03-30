@@ -1,0 +1,42 @@
+{
+  "display_name": "Alex",
+  "timezone": "America/Toronto",
+  "important_contacts": [
+    "shelley@crossheating.com",
+    "@precisionlocal.agency",
+    "@google.com"
+  ],
+  "vip_contacts": [
+    "brad@crossheating.com"
+  ],
+  "priority_keywords": [
+    "campaign",
+    "radio",
+    "mailing",
+    "branding",
+    "google ads",
+    "approval"
+  ],
+  "deprioritized_keywords": [
+    "newsletter",
+    "referral",
+    "webinar",
+    "promo"
+  ],
+  "category_weights": {
+    "new_leads": "low",
+    "financing": "low",
+    "marketing_vendor": "high",
+    "internal_project": "high",
+    "billing_alert": "high",
+    "newsletter": "low"
+  },
+  "temporary_priorities": [
+    {
+      "label": "spring mailing campaign",
+      "keywords": ["mailing", "print", "postage", "returned mail"],
+      "priority": "high",
+      "expires_on": "2026-05-15"
+    }
+  ]
+}

@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>C.H.A.I.</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --line: #dbe3ee;
+      --text: #18212b;
+      --muted: #66758a;
+      --blue: #2563eb;
+      --blue-soft: #e8f0ff;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --yellow: #b45309;
+      --yellow-soft: #fef3c7;
+      --purple: #9333ea;
+      --purple-soft: #f3e8ff;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .app-header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: white;
+      border-color: var(--red);
+    }
+
+    .btn-nav.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #bfd2ff;
+    }
+
+    .page {
+      display: none;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .sidebar, .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+
+    .topbar {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-wrap h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .title-wrap p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stats {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      background: #f9fbff;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .filters {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: white;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .search-box {
+      width: 100%;
+    }
+
+    .list-scroll, .detail, .page-scroll {
+      overflow-y: auto;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .list-scroll {
+      padding: 10px;
+    }
+
+    .email-card,
+    .calendar-card,
+    .settings-card,
+    .form-card,
+    .empty-card,
+    .reply-card,
+    .alert-editor-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .email-card {
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .email-card:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .email-card.active {
+      border-color: var(--blue);
+      background: #f8fbff;
+    }
+
+    .email-top,
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+
+    .from,
+    .card-title {
+      font-weight: 700;
+      font-size: 14px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .date {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: normal;
+      text-align: right;
+      flex: 0 0 142px;
+      max-width: 142px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.35;
+      align-self: flex-start;
+    }
+
+    .subject {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .snippet,
+    .card-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .badges,
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge.unread { background: var(--blue-soft); color: var(--blue); }
+    .badge.urgent { background: var(--red-soft); color: var(--red); }
+    .badge.action { background: var(--yellow-soft); color: var(--yellow); }
+    .badge.due { background: var(--green-soft); color: var(--green); }
+    .badge.low { background: #eef2f7; color: #516174; }
+    .badge.recurring { background: var(--purple-soft); color: var(--purple); }
+
+    .detail {
+      padding: 22px;
+    }
+
+    .detail-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      max-width: 920px;
+    }
+
+    .detail-empty {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      color: var(--muted);
+      padding: 30px;
+    }
+
+    .detail h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .view-settings-row {
+      margin-top: 8px;
+    }
+
+    .tag-editor {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcff;
+      padding: 12px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      min-height: 8px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #8d9deb 0%, #7386df 100%);
+      color: white;
+      font-size: 14px;
+      border: 1px solid rgba(73, 94, 191, 0.25);
+      box-shadow: 0 8px 20px rgba(86, 103, 186, 0.18);
+    }
+
+    .tag-pill button {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tag-pill button:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .tag-input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: white;
+      padding: 11px 12px;
+    }
+
+    .tag-empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 4px 2px;
+    }
+
+    .email-preview-full {
+      max-height: 160px;
+      overflow: hidden;
+      position: relative;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .email-preview-full.loading {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .email-preview-full::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+      pointer-events: none;
+    }
+
+    .snippet-label {
+      display: inline-block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #5b6e86;
+      text-transform: uppercase;
+    }
+
+    .meta {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .section p {
+      margin: 0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .detail-actions,
+    .card-actions,
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .statusbar {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: white;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .page-single {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .page-scroll {
+      padding: 24px;
+    }
+
+    .page-center {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .setting-subcard {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafcff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .radio-pill input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex: 0 0 auto;
+    }
+
+    .calendar-shell {
+      margin-top: 20px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .calendar-header {
+      display: grid;
+      grid-template-columns: 60px 1fr 60px;
+      align-items: center;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #f7faff;
+    }
+
+    .calendar-nav-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 24px;
+      line-height: 1;
+      justify-self: center;
+    }
+
+    .calendar-month-label {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #f9fbff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .calendar-weekdays div {
+      padding: 14px 10px;
+      text-align: center;
+      font-weight: 700;
+      color: #3f6288;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 150px);
+    }
+
+    .calendar-cell {
+      height: 150px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+      background: white;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .calendar-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .calendar-cell.other-month {
+      background: #fbfcfe;
+      color: #96a3b3;
+    }
+
+    .calendar-cell.selected {
+      outline: 3px solid #3b82f6;
+      outline-offset: -3px;
+      background: #f8fbff;
+    }
+
+    .calendar-cell.today .calendar-day-number {
+      background: var(--blue);
+      color: white;
+    }
+
+    .calendar-day-number {
+      width: 30px;
+      height: 30px;
+      min-height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+      flex: 0 0 auto;
+    }
+
+    .calendar-events-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      min-height: 0;
+      flex: 1;
+      justify-content: flex-start;
+    }
+
+    .calendar-mini-event {
+      font-size: 12px;
+      line-height: 1.15;
+      padding: 5px 6px 4px;
+      border-radius: 8px;
+      border-left: 4px solid #93c5fd;
+      background: #eff6ff;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      cursor: pointer;
+    }
+
+    .calendar-events-mini.slots-1 .calendar-mini-event {
+      -webkit-line-clamp: 6;
+      max-height: 100%;
+    }
+
+    .calendar-events-mini.slots-2 .calendar-mini-event {
+      -webkit-line-clamp: 3;
+      max-height: calc((100% - 4px) / 2);
+    }
+
+    .calendar-events-mini.slots-3 .calendar-mini-event {
+      -webkit-line-clamp: 2;
+      max-height: calc((100% - 8px) / 3);
+    }
+
+    .calendar-mini-event.user {
+      border-left-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .calendar-mini-event.chai {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .calendar-mini-event.pending {
+      border-left-color: #d946ef;
+      background: #fdf4ff;
+    }
+
+    .calendar-more {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+      font-weight: 600;
+    }
+
+    .calendar-day-panel {
+      margin-top: 20px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .calendar-day-events {
+      padding: 16px;
+    }
+
+    .upcoming-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .upcoming-toolbar select {
+      flex: 1 1 220px;
+    }
+
+    .upcoming-list {
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .upcoming-list-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .upcoming-list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .upcoming-list-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .upcoming-list-item-date {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+      flex: 0 0 auto;
+    }
+
+    .calendar-day-empty {
+      color: var(--muted);
+      padding: 8px 2px;
+    }
+
+    .calendar-day-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .calendar-day-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .calendar-day-item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .calendar-day-item-title {
+      font-weight: 700;
+    }
+
+    .calendar-day-item-time {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .alert-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-row {
+      display: grid;
+      grid-template-columns: 1fr 160px auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fafcff;
+    }
+
+    .reply-box textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .mini-status {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .pill-note {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafcff;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-layout,
+      .grid-2,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        max-height: 45vh;
+      }
+
+      .main {
+        min-height: 55vh;
+      }
+
+      .calendar-grid {
+        grid-template-rows: repeat(6, 130px);
+      }
+
+      .calendar-cell {
+        height: 130px;
+      }
+
+      .calendar-month-label {
+        font-size: 20px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .alert-row {
+        grid-template-columns: 1fr;
+      }
+
+      .radio-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <h1>C.H.A.I. Dashboard</h1>
+        <p>Desktop AI email assistant</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button id="navDashboardBtn" class="btn-nav active">Dashboard</button>
+        <button id="navPriorityBtn" class="btn-nav">Priority Settings</button>
+        <button id="navCalendarBtn" class="btn-nav">Calendar</button>
+        <button id="settingsBtn" class="btn-primary">Settings</button>
+      </div>
+    </header>
+
+    <section id="dashboardPage" class="page active">
+      <div class="dashboard-layout">
+        <aside class="sidebar">
+          <div class="topbar">
+            <div class="title-wrap">
+              <h2>Inbox Dashboard</h2>
+              <p>Live analyzed email list</p>
+            </div>
+            <div class="toolbar">
+              <button id="refreshBtn" class="btn-primary">Refresh</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card">
+              <div class="label">Visible</div>
+              <div class="value" id="statVisible">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Unread</div>
+              <div class="value" id="statUnread">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Urgent</div>
+              <div class="value" id="statUrgent">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Needs action</div>
+              <div class="value" id="statAction">0</div>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div class="toolbar" style="margin-bottom: 8px;">
+              <select id="sortSelect">
+                <option value="urgent">Sort: Urgent first</option>
+                <option value="recent">Sort: Most recent</option>
+              </select>
+            </div>
+
+            <div class="toolbar" style="margin-bottom: 8px;">
+              <select id="filterSelect">
+                <option value="all">Filter: All</option>
+                <option value="unread">Unread</option>
+                <option value="urgent">Urgent</option>
+                <option value="urgent-unread">Urgent + unread</option>
+                <option value="due-date">Has due date</option>
+              </select>
+            </div>
+
+            <div class="view-settings-row">
+              <select id="viewModeSelect">
+                <option value="subject">View: Subject only</option>
+                <option value="subject-synopsis">View: Subject + synopsis</option>
+                <option value="subject-full">View: Subject + full email</option>
+              </select>
+            </div>
+
+            <input
+              id="searchInput"
+              class="search-box"
+              type="text"
+              placeholder="Search subject, sender, summary..."
+              style="margin-top: 8px;"
+            />
+          </div>
+
+          <div id="emailList" class="list-scroll"></div>
+          <div class="statusbar" id="sidebarStatus">Ready</div>
+        </aside>
+
+        <main class="main">
+          <div class="topbar">
+            <div class="title-wrap">
+              <h2>Email Details</h2>
+              <p>Select an email to inspect analysis</p>
+            </div>
+          </div>
+
+          <div class="detail" id="detailPane">
+            <div class="detail-empty">
+              Select an email from the left to view details.
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section id="priorityPage" class="page">
+      <div class="page-single">
+        <div class="topbar">
+          <div class="title-wrap">
+            <h2>Priority Settings</h2>
+            <p>Role-based keyword preferences and email alert rules</p>
+          </div>
+        </div>
+
+        <div class="page-scroll">
+          <div class="page-center">
+            <div class="settings-card">
+              <div class="grid-2">
+                <div>
+                  <label>Display Name</label>
+                  <input id="displayNameInput" type="text" />
+                </div>
+                <div>
+                  <label>Timezone</label>
+                  <input id="timezoneInput" type="text" />
+                </div>
+              </div>
+
+              <div class="section">
+                <h3>High Priority Keywords</h3>
+                <div id="priorityKeywordsEditor" class="tag-editor">
+                  <div id="priorityKeywordsTags" class="tag-list"></div>
+                  <input
+                    id="priorityKeywordsTagInput"
+                    class="tag-input"
+                    type="text"
+                    placeholder="Type a keyword and press Enter"
+                  />
+                </div>
+                <div class="helper">Examples: lead, quote request, estimate, urgent</div>
+              </div>
+
+              <div class="section">
+                <h3>Low Priority Keywords</h3>
+                <div id="deprioritizedKeywordsEditor" class="tag-editor">
+                  <div id="deprioritizedKeywordsTags" class="tag-list"></div>
+                  <input
+                    id="deprioritizedKeywordsTagInput"
+                    class="tag-input"
+                    type="text"
+                    placeholder="Type a keyword and press Enter"
+                  />
+                </div>
+                <div class="helper">Examples: newsletter, webinar, promotion</div>
+              </div>
+
+              <div class="section">
+                <h3>VIP Contacts</h3>
+                <div id="vipContactsEditor" class="tag-editor">
+                  <div id="vipContactsTags" class="tag-list"></div>
+                  <input
+                    id="vipContactsTagInput"
+                    class="tag-input"
+                    type="text"
+                    placeholder="Type a contact or email and press Enter"
+                  />
+                </div>
+              </div>
+
+              <div class="section">
+                <h3>Important Contacts</h3>
+                <div id="importantContactsEditor" class="tag-editor">
+                  <div id="importantContactsTags" class="tag-list"></div>
+                  <input
+                    id="importantContactsTagInput"
+                    class="tag-input"
+                    type="text"
+                    placeholder="Type a contact or email and press Enter"
+                  />
+                </div>
+              </div>
+
+              <div class="section">
+                <h3>Email Alert Settings</h3>
+                <div class="helper">
+                  Choose what counts as urgent, then set recurring reminder frequency for urgent unread and urgent unreplied emails.
+                </div>
+
+                <div class="setting-subcard">
+                  <div class="option-title" style="font-weight:700; margin-bottom:8px;">What counts as urgent mail?</div>
+                  <div class="radio-group">
+                    <label class="radio-pill">
+                      <input type="radio" id="urgentThreshold4" name="urgentThreshold" value="4" />
+                      Priority 4–5
+                    </label>
+                    <label class="radio-pill">
+                      <input type="radio" id="urgentThreshold5" name="urgentThreshold" value="5" />
+                      Priority 5 only
+                    </label>
+                  </div>
+                </div>
+
+                <div class="setting-subcard">
+                  <div class="toggle-row">
+                    <input type="checkbox" id="unreadAlertsEnabled" />
+                    <label for="unreadAlertsEnabled"><strong>Urgent unread email reminders</strong></label>
+                  </div>
+                  <div class="helper">
+                    Example: remind every hour until the email is read.
+                  </div>
+                  <div style="margin-top:10px;">
+                    <label>Reminder frequency</label>
+                    <select id="unreadFrequencySelect">
+                      <option value="60">Every hour</option>
+                      <option value="240">Every 4 hours</option>
+                      <option value="720">Every 12 hours</option>
+                      <option value="1440">Every day</option>
+                      <option value="2880">Every 2 days</option>
+                      <option value="10080">Every week</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="setting-subcard">
+                  <div class="toggle-row">
+                    <input type="checkbox" id="unrepliedAlertsEnabled" />
+                    <label for="unrepliedAlertsEnabled"><strong>Urgent read-but-unreplied email reminders</strong></label>
+                  </div>
+                  <div class="helper">
+                    Example: remind every day until the email is replied to.
+                  </div>
+                  <div style="margin-top:10px;">
+                    <label>Reminder frequency</label>
+                    <select id="unrepliedFrequencySelect">
+                      <option value="60">Every hour</option>
+                      <option value="240">Every 4 hours</option>
+                      <option value="720">Every 12 hours</option>
+                      <option value="1440">Every day</option>
+                      <option value="4320">Every 3 days</option>
+                      <option value="10080">Every week</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button id="savePriorityBtn" class="btn-primary">Save Priority Settings</button>
+                <button id="reloadPriorityBtn">Reload</button>
+              </div>
+
+              <div class="statusbar" id="priorityStatus">Priority settings ready</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendarPage" class="page">
+      <div class="page-single">
+        <div class="topbar">
+          <div class="title-wrap">
+            <h2>Calendar</h2>
+            <p>View C.H.A.I. items in a visual monthly calendar</p>
+          </div>
+        </div>
+
+        <div class="page-scroll">
+          <div class="page-center">
+            <div class="grid-2">
+              <div class="form-card">
+                <h3>Add Event</h3>
+
+                <div style="margin-top: 10px;">
+                  <label>Title</label>
+                  <input id="calendarTitleInput" type="text" placeholder="Event title" />
+                </div>
+
+                <div class="form-grid-2">
+                  <div>
+                    <label>Date</label>
+                    <input id="calendarDateInput" type="date" />
+                  </div>
+
+                  <div>
+                    <label>Time (optional)</label>
+                    <input id="calendarTimeInput" type="time" />
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div>
+                    <label>Task Type</label>
+                    <select id="calendarTaskTypeSelect">
+                      <option value="completable">Completable task</option>
+                      <option value="non-completable">Non-completable task</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label>Event Type</label>
+                    <select id="calendarSuggestionTypeSelect">
+                      <option value="manual">General</option>
+                      <option value="task">Task</option>
+                      <option value="meeting">Meeting</option>
+                      <option value="follow-up">Follow-up</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div>
+                    <label>Recurring</label>
+                    <select id="calendarRecurrenceSelect">
+                      <option value="">Does not repeat</option>
+                      <option value="weekly">Every week</option>
+                      <option value="biweekly">Every other week</option>
+                      <option value="every 4 weeks">Every 4 weeks</option>
+                      <option value="monthly">Every month</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label>Push to Google</label>
+                    <select id="calendarPushGoogleSelect">
+                      <option value="true">Yes</option>
+                      <option value="false">No</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                  <label>Description (optional)</label>
+                  <textarea id="calendarDescriptionInput" rows="4" placeholder="Notes"></textarea>
+                </div>
+
+                <div class="pill-note">
+                  Completable tasks stay active and keep reminding until you mark them complete. Non-completable tasks auto-finish after their scheduled time passes.
+                </div>
+
+                <div class="form-actions">
+                  <button id="createCalendarEventBtn" class="btn-primary">Add Event</button>
+                </div>
+
+                <div class="statusbar" id="calendarFormStatus">Ready</div>
+              </div>
+
+              <div class="form-card">
+                <h3 id="upcomingPanelTitle">Upcoming Events</h3>
+                <div id="upcomingPanelSubtext" class="helper">All upcoming events</div>
+
+                <div class="upcoming-toolbar">
+                  <select id="upcomingSortSelect">
+                    <option value="due-date">Sort by due date</option>
+                    <option value="most recent">Sort by most recent</option>
+                    <option value="meeting">Sort by meeting</option>
+                    <option value="task">Sort by task</option>
+                    <option value="date created">Sort by date created</option>
+                  </select>
+                  <button id="clearCalendarFilterBtn">Clear</button>
+                </div>
+
+                <div id="upcomingEventsList" class="upcoming-list"></div>
+              </div>
+            </div>
+
+            <div class="calendar-shell">
+              <div class="calendar-header">
+                <button id="calendarPrevBtn" class="calendar-nav-btn">&#8249;</button>
+                <div id="calendarMonthLabel" class="calendar-month-label">Month</div>
+                <button id="calendarNextBtn" class="calendar-nav-btn">&#8250;</button>
+              </div>
+
+              <div class="calendar-weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+              </div>
+
+              <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+
+            <div class="calendar-day-panel">
+              <div class="topbar" style="border: 1px solid var(--line); border-radius: 14px 14px 0 0;">
+                <div class="title-wrap">
+                  <h2 id="selectedDayTitle" style="font-size: 18px;">Selected Day</h2>
+                  <p id="selectedDaySubtext">Events for selected date</p>
+                </div>
+              </div>
+
+              <div id="selectedDayEvents" class="calendar-day-events"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      page: "dashboard",
+      items: [],
+      visibleItems: [],
+      selectedId: null,
+      sort: "urgent",
+      filter: "all",
+      search: "",
+      dashboardView: localStorage.getItem("chai.dashboardView") || "subject-synopsis",
+      lastSyncSummary: null,
+      settings: null,
+      calendarItems: [],
+      calendarItemsFull: [],
+      calendarUpcomingItems: [],
+      calendarViewYear: new Date().getFullYear(),
+      calendarViewMonth: new Date().getMonth(),
+      selectedCalendarDate: null,
+      calendarUpcomingSort: "due-date",
+      emailBodyCache: {},
+      emailBodyLoading: {},
+      priorityTagState: {
+        priority_keywords: [],
+        deprioritized_keywords: [],
+        vip_contacts: [],
+        important_contacts: [],
+      },
+      emailAlertState: {
+        urgent_threshold: 4,
+        unread_enabled: true,
+        unread_frequency_minutes: 60,
+        unreplied_enabled: true,
+        unreplied_frequency_minutes: 1440,
+      },
+    };
+
+    const dashboardPageEl = document.getElementById("dashboardPage");
+    const priorityPageEl = document.getElementById("priorityPage");
+    const calendarPageEl = document.getElementById("calendarPage");
+
+    const navDashboardBtnEl = document.getElementById("navDashboardBtn");
+    const navPriorityBtnEl = document.getElementById("navPriorityBtn");
+    const navCalendarBtnEl = document.getElementById("navCalendarBtn");
+    const settingsBtnEl = document.getElementById("settingsBtn");
+
+    const emailListEl = document.getElementById("emailList");
+    const detailPaneEl = document.getElementById("detailPane");
+    const sidebarStatusEl = document.getElementById("sidebarStatus");
+    const sortSelectEl = document.getElementById("sortSelect");
+    const filterSelectEl = document.getElementById("filterSelect");
+    const viewModeSelectEl = document.getElementById("viewModeSelect");
+    const searchInputEl = document.getElementById("searchInput");
+    const refreshBtnEl = document.getElementById("refreshBtn");
+
+    const statVisibleEl = document.getElementById("statVisible");
+    const statUnreadEl = document.getElementById("statUnread");
+    const statUrgentEl = document.getElementById("statUrgent");
+    const statActionEl = document.getElementById("statAction");
+
+    const displayNameInputEl = document.getElementById("displayNameInput");
+    const timezoneInputEl = document.getElementById("timezoneInput");
+
+    const priorityKeywordsTagsEl = document.getElementById("priorityKeywordsTags");
+    const priorityKeywordsTagInputEl = document.getElementById("priorityKeywordsTagInput");
+    const deprioritizedKeywordsTagsEl = document.getElementById("deprioritizedKeywordsTags");
+    const deprioritizedKeywordsTagInputEl = document.getElementById("deprioritizedKeywordsTagInput");
+    const vipContactsTagsEl = document.getElementById("vipContactsTags");
+    const vipContactsTagInputEl = document.getElementById("vipContactsTagInput");
+    const importantContactsTagsEl = document.getElementById("importantContactsTags");
+    const importantContactsTagInputEl = document.getElementById("importantContactsTagInput");
+
+    const urgentThreshold4El = document.getElementById("urgentThreshold4");
+    const urgentThreshold5El = document.getElementById("urgentThreshold5");
+    const unreadAlertsEnabledEl = document.getElementById("unreadAlertsEnabled");
+    const unreadFrequencySelectEl = document.getElementById("unreadFrequencySelect");
+    const unrepliedAlertsEnabledEl = document.getElementById("unrepliedAlertsEnabled");
+    const unrepliedFrequencySelectEl = document.getElementById("unrepliedFrequencySelect");
+
+    const savePriorityBtnEl = document.getElementById("savePriorityBtn");
+    const reloadPriorityBtnEl = document.getElementById("reloadPriorityBtn");
+    const priorityStatusEl = document.getElementById("priorityStatus");
+
+    const calendarTitleInputEl = document.getElementById("calendarTitleInput");
+    const calendarDateInputEl = document.getElementById("calendarDateInput");
+    const calendarTimeInputEl = document.getElementById("calendarTimeInput");
+    const calendarDescriptionInputEl = document.getElementById("calendarDescriptionInput");
+    const calendarTaskTypeSelectEl = document.getElementById("calendarTaskTypeSelect");
+    const calendarSuggestionTypeSelectEl = document.getElementById("calendarSuggestionTypeSelect");
+    const calendarRecurrenceSelectEl = document.getElementById("calendarRecurrenceSelect");
+    const calendarPushGoogleSelectEl = document.getElementById("calendarPushGoogleSelect");
+    const createCalendarEventBtnEl = document.getElementById("createCalendarEventBtn");
+    const calendarFormStatusEl = document.getElementById("calendarFormStatus");
+    const calendarGridEl = document.getElementById("calendarGrid");
+    const calendarMonthLabelEl = document.getElementById("calendarMonthLabel");
+    const calendarPrevBtnEl = document.getElementById("calendarPrevBtn");
+    const calendarNextBtnEl = document.getElementById("calendarNextBtn");
+    const selectedDayTitleEl = document.getElementById("selectedDayTitle");
+    const selectedDaySubtextEl = document.getElementById("selectedDaySubtext");
+    const selectedDayEventsEl = document.getElementById("selectedDayEvents");
+    const upcomingPanelTitleEl = document.getElementById("upcomingPanelTitle");
+    const upcomingPanelSubtextEl = document.getElementById("upcomingPanelSubtext");
+    const upcomingSortSelectEl = document.getElementById("upcomingSortSelect");
+    const clearCalendarFilterBtnEl = document.getElementById("clearCalendarFilterBtn");
+    const upcomingEventsListEl = document.getElementById("upcomingEventsList");
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function normalizeTagValue(value) {
+      return String(value || "").trim().replace(/\s+/g, " ");
+    }
+
+    function normalizeTagArray(values) {
+      const seen = new Set();
+      const output = [];
+
+      for (const raw of Array.isArray(values) ? values : []) {
+        const clean = normalizeTagValue(raw);
+        const key = clean.toLowerCase();
+
+        if (!clean || seen.has(key)) continue;
+
+        seen.add(key);
+        output.push(clean);
+      }
+
+      return output;
+    }
+
+    function addTagToGroup(groupKey, value) {
+      const clean = normalizeTagValue(value);
+      if (!clean) return;
+
+      const current = state.priorityTagState[groupKey] || [];
+      state.priorityTagState[groupKey] = normalizeTagArray([...current, clean]);
+      renderPriorityTagEditors();
+    }
+
+    function removeTagFromGroup(groupKey, value) {
+      const key = normalizeTagValue(value).toLowerCase();
+      state.priorityTagState[groupKey] = (state.priorityTagState[groupKey] || []).filter(
+        (item) => item.toLowerCase() !== key
+      );
+      renderPriorityTagEditors();
+    }
+
+    function renderTagGroup(containerEl, groupKey, emptyMessage) {
+      const items = state.priorityTagState[groupKey] || [];
+
+      if (!items.length) {
+        containerEl.innerHTML = `<div class="tag-empty">${escapeHtml(emptyMessage)}</div>`;
+        return;
+      }
+
+      containerEl.innerHTML = items.map((item) => `
+        <div class="tag-pill">
+          <span>${escapeHtml(item)}</span>
+          <button type="button" data-group="${escapeHtml(groupKey)}" data-value="${escapeHtml(item)}">×</button>
+        </div>
+      `).join("");
+
+      containerEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          removeTagFromGroup(btn.dataset.group, btn.dataset.value);
+        });
+      });
+    }
+
+    function renderPriorityTagEditors() {
+      renderTagGroup(priorityKeywordsTagsEl, "priority_keywords", "No high priority keywords yet.");
+      renderTagGroup(deprioritizedKeywordsTagsEl, "deprioritized_keywords", "No low priority keywords yet.");
+      renderTagGroup(vipContactsTagsEl, "vip_contacts", "No VIP contacts yet.");
+      renderTagGroup(importantContactsTagsEl, "important_contacts", "No important contacts yet.");
+    }
+
+    function bindTagInput(inputEl, groupKey) {
+      const tryAddCurrentValue = () => {
+        const raw = inputEl.value.trim();
+        if (!raw) return;
+
+        const splitValues = raw
+          .split(",")
+          .map((item) => normalizeTagValue(item))
+          .filter(Boolean);
+
+        splitValues.forEach((item) => addTagToGroup(groupKey, item));
+        inputEl.value = "";
+      };
+
+      inputEl.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === ",") {
+          event.preventDefault();
+          tryAddCurrentValue();
+        }
+      });
+
+      inputEl.addEventListener("blur", () => {
+        tryAddCurrentValue();
+      });
+    }
+
+    function renderEmailAlertEditors() {
+      urgentThreshold4El.checked = Number(state.emailAlertState.urgent_threshold || 4) === 4;
+      urgentThreshold5El.checked = Number(state.emailAlertState.urgent_threshold || 4) === 5;
+
+      unreadAlertsEnabledEl.checked = state.emailAlertState.unread_enabled !== false;
+      unrepliedAlertsEnabledEl.checked = state.emailAlertState.unreplied_enabled !== false;
+
+      unreadFrequencySelectEl.value = String(state.emailAlertState.unread_frequency_minutes || 60);
+      unrepliedFrequencySelectEl.value = String(state.emailAlertState.unreplied_frequency_minutes || 1440);
+
+      unreadFrequencySelectEl.disabled = unreadAlertsEnabledEl.checked !== true;
+      unrepliedFrequencySelectEl.disabled = unrepliedAlertsEnabledEl.checked !== true;
+    }
+
+    function getEmailSynopsis(item) {
+      const summary = normalizeTagValue(item?.analysis?.summary || "");
+      if (summary) return summary;
+
+      const snippet = normalizeTagValue(item?.snippet || "");
+      if (snippet) return snippet;
+
+      return "No synopsis available.";
+    }
+
+    async function ensureEmailBodyLoaded(gmailId) {
+      const id = String(gmailId || "").trim();
+      if (!id) return null;
+
+      if (state.emailBodyCache[id]) {
+        return state.emailBodyCache[id];
+      }
+
+      if (state.emailBodyLoading[id]) {
+        return null;
+      }
+
+      state.emailBodyLoading[id] = true;
+
+      try {
+        const result = await window.chaiAPI.getEmailBody(id);
+        state.emailBodyCache[id] = result || { body: "" };
+        return state.emailBodyCache[id];
+      } catch (_err) {
+        state.emailBodyCache[id] = { body: "" };
+        return state.emailBodyCache[id];
+      } finally {
+        delete state.emailBodyLoading[id];
+        renderEmailList();
+        renderDetails();
+      }
+    }
+
+    function getDashboardPreviewHtml(item) {
+      if (state.dashboardView === "subject") {
+        return "";
+      }
+
+      if (state.dashboardView === "subject-synopsis") {
+        return `
+          <div class="snippet">
+            <span class="snippet-label">Synopsis</span><br />
+            ${escapeHtml(getEmailSynopsis(item))}
+          </div>
+        `;
+      }
+
+      const cached = state.emailBodyCache[item.gmail_id];
+      const bodyText = normalizeTagValue(cached?.body || "");
+      const previewText = bodyText || item.snippet || "Loading full email...";
+      const loadingClass = bodyText ? "" : " loading";
+
+      return `
+        <div class="snippet email-preview-full${loadingClass}">
+          <span class="snippet-label">Full email</span><br />
+          ${escapeHtml(previewText)}
+        </div>
+      `;
+    }
+
+    function prefetchVisibleEmailBodies() {
+      if (state.dashboardView !== "subject-full") return;
+
+      state.visibleItems.slice(0, 12).forEach((item) => {
+        ensureEmailBodyLoaded(item.gmail_id);
+      });
+    }
+
+    function formatSuggestionType(value) {
+      const raw = String(value || "general");
+      if (raw === "follow-up") return "Follow-up";
+      if (raw === "meeting") return "Meeting";
+      if (raw === "task") return "Task";
+      if (raw === "manual") return "General";
+      if (raw === "suggestion-approved") return "Approved";
+      if (raw === "email-due-date") return "Email due date";
+      return "General";
+    }
+
+    function formatTaskType(value) {
+      const raw = String(value || "");
+      if (raw === "non-completable") return "Non-completable";
+      if (raw === "completable") return "Completable";
+      return "Completable";
+    }
+
+    function formatRecurrence(value) {
+      if (!value) return "Does not repeat";
+      if (typeof value === "string") return value;
+      if (value.frequency === "weekly" && Number(value.interval || 1) === 2) return "Every other week";
+      if (value.frequency === "weekly" && Number(value.interval || 1) === 4) return "Every 4 weeks";
+      if (value.frequency === "weekly" && Number(value.interval || 1) === 1) return "Weekly";
+      if (value.frequency === "monthly" && Number(value.interval || 1) === 1) return "Monthly";
+      return `${value.frequency || "Repeats"} every ${value.interval || 1}`;
+    }
+
+    function formatConfidence(value) {
+      const num = Number(value || 0);
+      if (!num) return "Unknown";
+      return `${num}/5`;
+    }
+
+    function uniqueId(prefix = "row") {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function minutesToRowParts(minutesBefore) {
+      const minutes = Number(minutesBefore || 0);
+
+      if (minutes > 0 && minutes % 10080 === 0) {
+        return { amount: String(minutes / 10080), unit: "weeks" };
+      }
+      if (minutes > 0 && minutes % 1440 === 0) {
+        return { amount: String(minutes / 1440), unit: "days" };
+      }
+      if (minutes > 0 && minutes % 60 === 0) {
+        return { amount: String(minutes / 60), unit: "hours" };
+      }
+
+      return { amount: String(minutes || 0), unit: "minutes" };
+    }
+
+    function rowPartsToMinutes(amount, unit) {
+      const num = Number(amount);
+      if (!Number.isFinite(num) || num < 0) return null;
+      if (unit === "weeks") return Math.round(num * 10080);
+      if (unit === "days") return Math.round(num * 1440);
+      if (unit === "hours") return Math.round(num * 60);
+      return Math.round(num);
+    }
+
+    function buildAlertLabel(amount, unit) {
+      const num = Number(amount);
+      if (!Number.isFinite(num) || num < 0) return "";
+      if (unit === "weeks") return `${num} week${num === 1 ? "" : "s"} before`;
+      if (unit === "days") return `${num} day${num === 1 ? "" : "s"} before`;
+      if (unit === "hours") return `${num} hour${num === 1 ? "" : "s"} before`;
+      return `${num} minute${num === 1 ? "" : "s"} before`;
+    }
+
+    function formatAlertLabel(alert) {
+      return alert?.label || "Alert";
+    }
+
+    function getScore(item) {
+      return item?.analysis?.importance_score || 1;
+    }
+
+    function getUrgentThreshold() {
+      return Number(state.settings?.email_alerts?.urgent_threshold || state.emailAlertState.urgent_threshold || 4);
+    }
+
+    function isUrgent(item) {
+      return getScore(item) >= getUrgentThreshold();
+    }
+
+    function setPage(pageName) {
+      state.page = pageName;
+
+      dashboardPageEl.classList.toggle("active", pageName === "dashboard");
+      priorityPageEl.classList.toggle("active", pageName === "priority");
+      calendarPageEl.classList.toggle("active", pageName === "calendar");
+
+      navDashboardBtnEl.classList.toggle("active", pageName === "dashboard");
+      navPriorityBtnEl.classList.toggle("active", pageName === "priority");
+      navCalendarBtnEl.classList.toggle("active", pageName === "calendar");
+    }
+
+    function applyClientSearch(items) {
+      const q = state.search.trim().toLowerCase();
+      if (!q) return items;
+
+      return items.filter((item) => {
+        const haystack = [
+          item.from,
+          item.subject,
+          item.snippet,
+          item.analysis?.summary,
+          item.analysis?.reason,
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return haystack.includes(q);
+      });
+    }
+
+    function updateStats() {
+      statVisibleEl.textContent = state.visibleItems.length;
+      statUnreadEl.textContent = state.visibleItems.filter((i) => i.is_unread).length;
+      statUrgentEl.textContent = state.visibleItems.filter((i) => isUrgent(i)).length;
+      statActionEl.textContent = state.visibleItems.filter((i) => i.analysis?.needs_action).length;
+    }
+
+    function renderEmailList() {
+      if (!state.visibleItems.length) {
+        emailListEl.innerHTML = `<div class="empty-card">No emails match the current filter.</div>`;
+        updateStats();
+        return;
+      }
+
+      emailListEl.innerHTML = state.visibleItems.map((item) => {
+        const score = getScore(item);
+        const activeClass = item.gmail_id === state.selectedId ? "active" : "";
+        const badges = [];
+
+        if (item.is_unread) badges.push('<span class="badge unread">Unread</span>');
+        if (isUrgent(item)) badges.push(`<span class="badge urgent">Urgent ${score}/5</span>`);
+        else badges.push(`<span class="badge low">Score ${score}/5</span>`);
+        if (item.analysis?.needs_action) badges.push('<span class="badge action">Needs action</span>');
+        if (item.analysis?.due_date) badges.push(`<span class="badge due">Due ${escapeHtml(item.analysis.due_date)}</span>`);
+
+        return `
+          <div class="email-card ${activeClass}" data-id="${escapeHtml(item.gmail_id)}">
+            <div class="email-top">
+              <div class="from">${escapeHtml(item.from || "Unknown sender")}</div>
+              <div class="date">${escapeHtml(item.date || "")}</div>
+            </div>
+            <div class="subject">${escapeHtml(item.subject || "(No subject)")}</div>
+            ${getDashboardPreviewHtml(item)}
+            <div class="badges">${badges.join("")}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".email-card").forEach((card) => {
+        card.addEventListener("click", async () => {
+          state.selectedId = card.dataset.id;
+          renderEmailList();
+          renderDetails();
+
+          if (state.dashboardView === "subject-full") {
+            await ensureEmailBodyLoaded(card.dataset.id);
+          }
+        });
+      });
+
+      updateStats();
+      prefetchVisibleEmailBodies();
+    }
+
+    async function replyToEmail(gmailId, body, statusEl, resetTextareaEl = null) {
+      try {
+        if (statusEl) statusEl.textContent = "Sending reply...";
+
+        await window.chaiAPI.replyToEmail({
+          gmail_id: gmailId,
+          body,
+        });
+
+        if (resetTextareaEl) {
+          resetTextareaEl.value = "";
+        }
+
+        if (statusEl) statusEl.textContent = "Reply sent";
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Reply failed: " + err.message;
+      }
+    }
+
+    function renderDetails() {
+      const item =
+        state.visibleItems.find((i) => i.gmail_id === state.selectedId) ||
+        state.items.find((i) => i.gmail_id === state.selectedId);
+
+      if (!item) {
+        detailPaneEl.innerHTML = `
+          <div class="detail-empty">
+            Select an email from the left to view details.
+          </div>
+        `;
+        return;
+      }
+
+      ensureEmailBodyLoaded(item.gmail_id);
+
+      const score = getScore(item);
+      const suggestionType = formatSuggestionType(item.analysis?.suggestion_type);
+      const suggestedTime = item.analysis?.suggested_time || "None";
+      const shouldSuggestCalendar = item.analysis?.should_suggest_calendar ? "Yes" : "No";
+      const taskType = formatTaskType(item.analysis?.task_type);
+      const recurrence = formatRecurrence(item.analysis?.recurrence);
+
+      detailPaneEl.innerHTML = `
+        <div class="detail-card">
+          <h2>${escapeHtml(item.subject || "(No subject)")}</h2>
+
+          <div class="meta">
+            <div><strong>From:</strong> ${escapeHtml(item.from || "Unknown sender")}</div>
+            <div><strong>Date:</strong> ${escapeHtml(item.date || "Unknown")}</div>
+            <div><strong>Unread:</strong> ${item.is_unread ? "Yes" : "No"}</div>
+            <div><strong>Importance score:</strong> ${score}/5</div>
+            <div><strong>Needs action:</strong> ${item.analysis?.needs_action ? "Yes" : "No"}</div>
+            <div><strong>Due date:</strong> ${escapeHtml(item.analysis?.due_date || "None")}</div>
+            <div><strong>Suggested time:</strong> ${escapeHtml(suggestedTime)}</div>
+            <div><strong>Suggestion type:</strong> ${escapeHtml(suggestionType)}</div>
+            <div><strong>Task type:</strong> ${escapeHtml(taskType)}</div>
+            <div><strong>Recurrence:</strong> ${escapeHtml(recurrence)}</div>
+            <div><strong>Calendar suggestion:</strong> ${shouldSuggestCalendar}</div>
+          </div>
+
+          <div class="section">
+            <h3>Email Snippet</h3>
+            <p>${escapeHtml(item.snippet || "No snippet available.")}</p>
+          </div>
+
+          <div class="section">
+            <h3>Full Email</h3>
+            <p>${escapeHtml(
+              normalizeTagValue(state.emailBodyCache[item.gmail_id]?.body || "") ||
+              "Full email not loaded yet."
+            )}</p>
+          </div>
+
+          <div class="section">
+            <h3>AI Summary</h3>
+            <p>${escapeHtml(item.analysis?.summary || "No summary available.")}</p>
+          </div>
+
+          <div class="section">
+            <h3>Reason</h3>
+            <p>${escapeHtml(item.analysis?.reason || "No reason available.")}</p>
+          </div>
+
+          <div class="detail-actions">
+            <button id="createSuggestionBtn" class="btn-primary">Create Calendar Suggestion</button>
+          </div>
+
+          <div class="section">
+            <h3>Reply</h3>
+            <div class="reply-card reply-box">
+              <textarea id="dashboardReplyInput" placeholder="Type your reply here"></textarea>
+              <div class="form-actions">
+                <button id="sendDashboardReplyBtn" class="btn-primary">Send Reply</button>
+              </div>
+              <div id="dashboardReplyStatus" class="mini-status">Ready</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const createSuggestionBtn = document.getElementById("createSuggestionBtn");
+      createSuggestionBtn.addEventListener("click", async () => {
+        try {
+          const result = await window.chaiAPI.createSuggestion({
+            gmail_id: item.gmail_id,
+            subject: item.subject,
+            summary: item.analysis?.summary || item.snippet || "",
+            due_date: item.analysis?.due_date || null,
+            suggested_time: item.analysis?.suggested_time || null,
+            time: item.analysis?.suggested_time || null,
+            title: item.subject || "Follow up",
+            description: item.analysis?.summary || item.snippet || "",
+            suggestion_type: item.analysis?.suggestion_type || "general",
+            task_type: item.analysis?.task_type || null,
+            recurrence: item.analysis?.recurrence || null,
+            confidence: item.analysis?.importance_score || 3,
+            source_reason: item.analysis?.reason || "Created from dashboard."
+          });
+
+          alert(`Suggestion created: ${result.title}`);
+          await loadCalendarItems();
+        } catch (err) {
+          alert("Could not create suggestion: " + err.message);
+        }
+      });
+
+      const sendDashboardReplyBtn = document.getElementById("sendDashboardReplyBtn");
+      const dashboardReplyInput = document.getElementById("dashboardReplyInput");
+      const dashboardReplyStatus = document.getElementById("dashboardReplyStatus");
+
+      sendDashboardReplyBtn.addEventListener("click", async () => {
+        const body = dashboardReplyInput.value.trim();
+        if (!body) {
+          dashboardReplyStatus.textContent = "Reply body is required";
+          return;
+        }
+
+        await replyToEmail(item.gmail_id, body, dashboardReplyStatus, dashboardReplyInput);
+      });
+    }
+
+    function fillPriorityForm(settings) {
+      displayNameInputEl.value = settings.display_name || "";
+      timezoneInputEl.value = settings.timezone || "America/Toronto";
+
+      state.priorityTagState = {
+        priority_keywords: normalizeTagArray(settings.priority_keywords || []),
+        deprioritized_keywords: normalizeTagArray(settings.deprioritized_keywords || []),
+        vip_contacts: normalizeTagArray(settings.vip_contacts || []),
+        important_contacts: normalizeTagArray(settings.important_contacts || []),
+      };
+
+      const emailAlerts = settings.email_alerts || {};
+      state.emailAlertState = {
+        urgent_threshold: Number(emailAlerts.urgent_threshold || 4) === 5 ? 5 : 4,
+        unread_enabled: emailAlerts.unread_alerts?.enabled !== false,
+        unread_frequency_minutes: Number(emailAlerts.unread_alerts?.frequency_minutes || 60),
+        unreplied_enabled: emailAlerts.unreplied_alerts?.enabled !== false,
+        unreplied_frequency_minutes: Number(emailAlerts.unreplied_alerts?.frequency_minutes || 1440),
+      };
+
+      renderPriorityTagEditors();
+      renderEmailAlertEditors();
+    }
+
+    function collectPriorityForm() {
+      return {
+        ...state.settings,
+        display_name: displayNameInputEl.value.trim(),
+        timezone: timezoneInputEl.value.trim(),
+        priority_keywords: normalizeTagArray(state.priorityTagState.priority_keywords),
+        deprioritized_keywords: normalizeTagArray(state.priorityTagState.deprioritized_keywords),
+        vip_contacts: normalizeTagArray(state.priorityTagState.vip_contacts),
+        important_contacts: normalizeTagArray(state.priorityTagState.important_contacts),
+        email_alerts: {
+          enabled: true,
+          urgent_threshold: urgentThreshold5El.checked ? 5 : 4,
+          unread_alerts: {
+            enabled: unreadAlertsEnabledEl.checked,
+            frequency_minutes: Number(unreadFrequencySelectEl.value || 60),
+          },
+          unreplied_alerts: {
+            enabled: unrepliedAlertsEnabledEl.checked,
+            frequency_minutes: Number(unrepliedFrequencySelectEl.value || 1440),
+          },
+        },
+      };
+    }
+
+    async function loadSettings() {
+      const settings = await window.chaiAPI.getSettings();
+      state.settings = settings;
+      fillPriorityForm(settings);
+    }
+
+    async function savePrioritySettings() {
+      try {
+        priorityStatusEl.textContent = "Saving...";
+        const saved = await window.chaiAPI.saveSettings(collectPriorityForm());
+        state.settings = saved;
+        fillPriorityForm(saved);
+        priorityStatusEl.textContent = "Saved";
+        renderEmailList();
+      } catch (err) {
+        priorityStatusEl.textContent = "Save failed: " + err.message;
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        sidebarStatusEl.textContent = "Loading dashboard...";
+
+        const items = await window.chaiAPI.getDashboardItems({
+          sort: state.sort,
+          filter: state.filter,
+        });
+
+        state.items = Array.isArray(items) ? items : [];
+        state.visibleItems = applyClientSearch(state.items);
+
+        if (!state.selectedId && state.visibleItems.length) {
+          state.selectedId = state.visibleItems[0].gmail_id;
+        }
+
+        if (
+          state.selectedId &&
+          !state.items.some((item) => item.gmail_id === state.selectedId)
+        ) {
+          state.selectedId = state.visibleItems[0]?.gmail_id || null;
+        }
+
+        renderEmailList();
+        renderDetails();
+
+        const summary = state.lastSyncSummary;
+        if (summary) {
+          sidebarStatusEl.textContent =
+            `Loaded ${state.visibleItems.length} emails · AI calls: ${summary.newAiCalls ?? 0}`;
+        } else {
+          sidebarStatusEl.textContent = `Loaded ${state.visibleItems.length} emails`;
+        }
+      } catch (err) {
+        sidebarStatusEl.textContent = "Failed to load dashboard";
+      }
+    }
+
+    async function refreshNow() {
+      try {
+        refreshBtnEl.disabled = true;
+        refreshBtnEl.textContent = "Refreshing...";
+        sidebarStatusEl.textContent = "Running sync...";
+
+        const result = await window.chaiAPI.refreshNow();
+        state.lastSyncSummary = result;
+
+        await loadDashboard();
+        await loadCalendarItems();
+      } catch (err) {
+        sidebarStatusEl.textContent = "Refresh failed: " + err.message;
+        alert("Refresh failed: " + err.message);
+      } finally {
+        refreshBtnEl.disabled = false;
+        refreshBtnEl.textContent = "Refresh";
+      }
+    }
+
+    function pad2(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function toDateKey(year, month, day) {
+      const normalized = new Date(year, month, day);
+      return `${normalized.getFullYear()}-${pad2(normalized.getMonth() + 1)}-${pad2(normalized.getDate())}`;
+    }
+
+    function formatMonthYear(year, month) {
+      return new Date(year, month, 1).toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric",
+      });
+    }
+
+    function getGridCalendarItemsForDate(dateKey) {
+      return state.calendarItemsFull.filter((item) => (item.occurrence_date || item.date) === dateKey);
+    }
+
+    function getSelectedDayItems(dateKey) {
+      if (!dateKey) return [];
+      return state.calendarItemsFull.filter((item) => (item.occurrence_date || item.date) === dateKey);
+    }
+
+    function getDeletePayloadForItem(item) {
+      if (item.is_recurring_instance) {
+        const deleteThisOnly = window.confirm(
+          "This is a recurring event.\n\nPress OK to delete only this one occurrence.\nPress Cancel to delete the whole recurring series."
+        );
+
+        return {
+          kind: item.kind,
+          id: item.id,
+          delete_mode: deleteThisOnly ? "single" : "series",
+          occurrence_date: deleteThisOnly ? (item.occurrence_date || item.date || null) : null,
+        };
+      }
+
+      return {
+        kind: item.kind,
+        id: item.id,
+      };
+    }
+
+    async function jumpToLinkedEmail(gmailId) {
+      if (!gmailId) return;
+
+      const localItem = state.items.find((item) => item.gmail_id === gmailId);
+
+      if (localItem) {
+        state.selectedId = gmailId;
+        setPage("dashboard");
+        renderEmailList();
+        renderDetails();
+        return;
+      }
+
+      const fetched = await window.chaiAPI.getEmailById(gmailId);
+
+      if (fetched) {
+        await loadDashboard();
+        state.selectedId = gmailId;
+        setPage("dashboard");
+        renderEmailList();
+        renderDetails();
+      } else {
+        alert("Linked email could not be found.");
+      }
+    }
+
+    function makeAlertRowsFromAlerts(alerts) {
+      return (Array.isArray(alerts) ? alerts : []).map((alert) => {
+        const parts = minutesToRowParts(alert.minutes_before);
+        return {
+          id: alert.id || uniqueId("custom"),
+          amount: parts.amount,
+          unit: parts.unit,
+        };
+      });
+    }
+
+    function collectAlertRowsFromContainer(containerEl) {
+      const rows = [];
+      const rowEls = containerEl.querySelectorAll(".alert-row");
+
+      rowEls.forEach((rowEl) => {
+        const amountInput = rowEl.querySelector(".alert-amount-input");
+        const unitSelect = rowEl.querySelector(".alert-unit-select");
+        const minutes = rowPartsToMinutes(amountInput.value, unitSelect.value);
+        if (minutes === null) return;
+
+        rows.push({
+          id: rowEl.dataset.id || uniqueId("custom"),
+          minutes_before: minutes,
+          label: buildAlertLabel(amountInput.value, unitSelect.value),
+        });
+      });
+
+      rows.sort((a, b) => b.minutes_before - a.minutes_before);
+      return rows;
+    }
+
+    function renderAlertRows(containerEl, rowData) {
+      if (!rowData.length) {
+        containerEl.innerHTML = `<div class="helper">No custom alerts added.</div>`;
+        return;
+      }
+
+      containerEl.innerHTML = rowData.map((row) => `
+        <div class="alert-row" data-id="${escapeHtml(row.id)}">
+          <input type="number" min="0" step="1" class="alert-amount-input" value="${escapeHtml(row.amount)}" />
+          <select class="alert-unit-select">
+            <option value="minutes" ${row.unit === "minutes" ? "selected" : ""}>minutes before</option>
+            <option value="hours" ${row.unit === "hours" ? "selected" : ""}>hours before</option>
+            <option value="days" ${row.unit === "days" ? "selected" : ""}>days before</option>
+            <option value="weeks" ${row.unit === "weeks" ? "selected" : ""}>weeks before</option>
+          </select>
+          <button class="remove-custom-alert-btn">Remove</button>
+        </div>
+      `).join("");
+
+      containerEl.querySelectorAll(".remove-custom-alert-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rowEl = btn.closest(".alert-row");
+          rowEl.remove();
+
+          if (!containerEl.querySelector(".alert-row")) {
+            containerEl.innerHTML = `<div class="helper">No custom alerts added.</div>`;
+          }
+        });
+      });
+    }
+
+    function wireCalendarActionButtons() {
+      document.querySelectorAll(".approve-suggestion-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await window.chaiAPI.approveSuggestion({
+              id: btn.dataset.id,
+              title: btn.dataset.title,
+              due_date: btn.dataset.date,
+              description: btn.dataset.description,
+              time: btn.dataset.time || null,
+            });
+            await loadCalendarItems();
+          } catch (err) {
+            alert("Could not approve suggestion: " + err.message);
+          }
+        });
+      });
+
+      document.querySelectorAll(".dismiss-suggestion-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await window.chaiAPI.dismissSuggestion(btn.dataset.id);
+            await loadCalendarItems();
+          } catch (err) {
+            alert("Could not dismiss suggestion: " + err.message);
+          }
+        });
+      });
+
+      document.querySelectorAll(".delete-calendar-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            const occurrenceId = btn.dataset.occurrenceId;
+            const item =
+              state.calendarItemsFull.find((entry) => entry.occurrence_id === occurrenceId) ||
+              state.calendarItemsFull.find((entry) => entry.id === btn.dataset.id);
+
+            if (!item) {
+              throw new Error("Calendar item not found.");
+            }
+
+            await window.chaiAPI.deleteCalendarItem(getDeletePayloadForItem(item));
+            await loadCalendarItems();
+          } catch (err) {
+            alert("Could not delete calendar item: " + err.message);
+          }
+        });
+      });
+
+      document.querySelectorAll(".complete-calendar-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await window.chaiAPI.completeCalendarItem({
+              kind: "event",
+              id: btn.dataset.id,
+              occurrence_date: btn.dataset.occurrenceDate || null,
+            });
+
+            await loadCalendarItems();
+          } catch (err) {
+            alert("Could not mark complete: " + err.message);
+          }
+        });
+      });
+
+      document.querySelectorAll(".open-linked-email-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await jumpToLinkedEmail(btn.dataset.gmailId);
+          } catch (err) {
+            alert("Could not open linked email: " + err.message);
+          }
+        });
+      });
+
+      document.querySelectorAll(".send-calendar-reply-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const wrapper = btn.closest(".calendar-day-item");
+          const textarea = wrapper.querySelector(".calendar-reply-input");
+          const statusEl = wrapper.querySelector(".calendar-reply-status");
+          const gmailId = btn.dataset.gmailId;
+
+          const body = textarea.value.trim();
+          if (!body) {
+            statusEl.textContent = "Reply body is required";
+            return;
+          }
+
+          await replyToEmail(gmailId, body, statusEl, textarea);
+        });
+      });
+
+      document.querySelectorAll(".toggle-alert-editor-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.targetId;
+          const editor = document.getElementById(targetId);
+          if (!editor) return;
+          editor.style.display = editor.style.display === "none" ? "block" : "none";
+        });
+      });
+
+      document.querySelectorAll(".add-custom-alert-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.targetId;
+          const container = document.getElementById(targetId);
+          if (!container) return;
+
+          let currentRows = [];
+          const existingRows = container.querySelectorAll(".alert-row");
+          if (existingRows.length) {
+            existingRows.forEach((rowEl) => {
+              const amountInput = rowEl.querySelector(".alert-amount-input");
+              const unitSelect = rowEl.querySelector(".alert-unit-select");
+              currentRows.push({
+                id: rowEl.dataset.id || uniqueId("custom"),
+                amount: amountInput.value,
+                unit: unitSelect.value,
+              });
+            });
+          }
+
+          currentRows.push({
+            id: uniqueId("custom"),
+            amount: "1",
+            unit: "days",
+          });
+
+          renderAlertRows(container, currentRows);
+        });
+      });
+
+      document.querySelectorAll(".save-alert-editor-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const eventId = btn.dataset.eventId;
+          const checkbox = document.getElementById(`customAlertsToggle_${eventId}`);
+          const container = document.getElementById(`customAlertsRows_${eventId}`);
+          const statusEl = document.getElementById(`customAlertsStatus_${eventId}`);
+
+          try {
+            statusEl.textContent = "Saving alerts...";
+
+            const customAlerts = collectAlertRowsFromContainer(container);
+
+            await window.chaiAPI.updateCalendarEventAlerts({
+              id: eventId,
+              use_custom_alerts: checkbox.checked,
+              custom_alerts: customAlerts,
+            });
+
+            statusEl.textContent = "Alerts saved";
+            await loadCalendarItems();
+          } catch (err) {
+            statusEl.textContent = "Save failed: " + err.message;
+          }
+        });
+      });
+    }
+
+    function renderSelectedDay() {
+      const dateKey = state.selectedCalendarDate;
+
+      if (!dateKey) {
+        selectedDayTitleEl.textContent = "Selected Day";
+        selectedDaySubtextEl.textContent = "Click a date to inspect only that day";
+        selectedDayEventsEl.innerHTML = `<div class="calendar-day-empty">Showing all events in the Upcoming Events panel above. Click a date on the calendar to inspect one day here.</div>`;
+        return;
+      }
+
+      selectedDayTitleEl.textContent = dateKey;
+      const items = getSelectedDayItems(dateKey);
+      selectedDaySubtextEl.textContent = `${items.length} event(s)`;
+
+      if (!items.length) {
+        selectedDayEventsEl.innerHTML = `<div class="calendar-day-empty">No events for this day.</div>`;
+        return;
+      }
+
+      selectedDayEventsEl.innerHTML = items.map((item) => {
+        const badges = [];
+
+        badges.push(
+          item.source === "chai"
+            ? `<span class="badge due">CHAI</span>`
+            : `<span class="badge unread">User</span>`
+        );
+
+        badges.push(`<span class="badge low">${escapeHtml(formatSuggestionType(item.suggestion_type || item.type || item.kind))}</span>`);
+        badges.push(`<span class="badge action">${escapeHtml(formatTaskType(item.task_type))}</span>`);
+
+        if (item.confidence) {
+          badges.push(`<span class="badge urgent">Confidence ${escapeHtml(formatConfidence(item.confidence))}</span>`);
+        }
+
+        if (item.recurrence) {
+          badges.push(`<span class="badge recurring">${escapeHtml(formatRecurrence(item.recurrence))}</span>`);
+        }
+
+        if (item.is_completed) {
+          badges.push(`<span class="badge due">Completed</span>`);
+        }
+
+        const customRows = makeAlertRowsFromAlerts(item.custom_alerts || []);
+        const customRowsHtml = customRows.map((row) => `
+          <div class="alert-row" data-id="${escapeHtml(row.id)}">
+            <input type="number" min="0" step="1" class="alert-amount-input" value="${escapeHtml(row.amount)}" />
+            <select class="alert-unit-select">
+              <option value="minutes" ${row.unit === "minutes" ? "selected" : ""}>minutes before</option>
+              <option value="hours" ${row.unit === "hours" ? "selected" : ""}>hours before</option>
+              <option value="days" ${row.unit === "days" ? "selected" : ""}>days before</option>
+              <option value="weeks" ${row.unit === "weeks" ? "selected" : ""}>weeks before</option>
+            </select>
+            <button class="remove-custom-alert-btn">Remove</button>
+          </div>
+        `).join("");
+
+        const completeButton = item.kind === "event" && item.task_type === "completable" && !item.is_completed
+          ? `<button class="btn-primary complete-calendar-btn" data-id="${escapeHtml(item.id)}" data-occurrence-date="${escapeHtml(item.occurrence_date || item.date || "")}">Mark Complete</button>`
+          : "";
+
+        return `
+          <div class="calendar-day-item">
+            <div class="calendar-day-item-top">
+              <div class="calendar-day-item-title">${escapeHtml(item.title || "Untitled")}</div>
+              <div class="calendar-day-item-time">${escapeHtml(item.time || "All day")}</div>
+            </div>
+
+            <div class="card-text">${escapeHtml(item.description || "")}</div>
+
+            ${item.source_reason
+              ? `<div class="helper" style="margin-bottom:10px;"><strong>Why CHAI suggested this:</strong> ${escapeHtml(item.source_reason)}</div>`
+              : ""
+            }
+
+            <div class="helper" style="margin-bottom:10px;">
+              <strong>Task type:</strong> ${escapeHtml(formatTaskType(item.task_type))}
+              ${item.recurrence ? ` · <strong>Repeats:</strong> ${escapeHtml(formatRecurrence(item.recurrence))}` : ""}
+            </div>
+
+            ${Array.isArray(item.effective_alerts) && item.effective_alerts.length
+              ? `<div class="helper" style="margin-bottom:10px;"><strong>Active alerts:</strong> ${escapeHtml(item.effective_alerts.map(formatAlertLabel).join(", "))}</div>`
+              : `<div class="helper" style="margin-bottom:10px;"><strong>Active alerts:</strong> None</div>`
+            }
+
+            <div class="card-badges">
+              ${badges.join("")}
+            </div>
+
+            <div class="card-actions">
+              ${item.gmail_id
+                ? `<button class="open-linked-email-btn" data-gmail-id="${escapeHtml(item.gmail_id)}">Open Linked Email</button>`
+                : ""
+              }
+
+              ${item.kind === "suggestion" && item.status === "pending"
+                ? `<button class="btn-primary approve-suggestion-btn" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title)}" data-date="${escapeHtml(item.date)}" data-time="${escapeHtml(item.time || "")}" data-description="${escapeHtml(item.description)}">Approve</button>`
+                : ""
+              }
+
+              ${item.kind === "suggestion" && item.status === "pending"
+                ? `<button class="dismiss-suggestion-btn" data-id="${escapeHtml(item.id)}">Dismiss</button>`
+                : ""
+              }
+
+              ${completeButton}
+
+              ${item.kind === "event"
+                ? `<button class="toggle-alert-editor-btn" data-target-id="alertEditor_${escapeHtml(item.id)}">Edit Alerts</button>`
+                : ""
+              }
+
+              <button class="delete-calendar-btn" data-kind="${escapeHtml(item.kind)}" data-id="${escapeHtml(item.id)}" data-occurrence-id="${escapeHtml(item.occurrence_id || item.id)}">Delete</button>
+            </div>
+
+            ${item.gmail_id
+              ? `
+                <div class="section">
+                  <h3>Reply</h3>
+                  <div class="reply-card reply-box">
+                    <textarea class="calendar-reply-input" placeholder="Type your reply here"></textarea>
+                    <div class="form-actions">
+                      <button class="btn-primary send-calendar-reply-btn" data-gmail-id="${escapeHtml(item.gmail_id)}">Send Reply</button>
+                    </div>
+                    <div class="calendar-reply-status mini-status">Ready</div>
+                  </div>
+                </div>
+              `
+              : ""
+            }
+
+            ${item.kind === "event"
+              ? `
+                <div id="alertEditor_${escapeHtml(item.id)}" class="section alert-editor-card" style="display:none;">
+                  <h3>Custom Alerts</h3>
+
+                  <label style="display:block; margin-bottom:10px;">
+                    <input type="checkbox" id="customAlertsToggle_${escapeHtml(item.id)}" ${item.use_custom_alerts ? "checked" : ""} />
+                    Use custom alerts for this event
+                  </label>
+
+                  <div id="customAlertsRows_${escapeHtml(item.id)}" class="alert-list">
+                    ${customRowsHtml || `<div class="helper">No custom alerts added.</div>`}
+                  </div>
+
+                  <div class="form-actions">
+                    <button class="add-custom-alert-btn" data-target-id="customAlertsRows_${escapeHtml(item.id)}">Add Alert</button>
+                    <button class="btn-primary save-alert-editor-btn" data-event-id="${escapeHtml(item.id)}">Save Event Alerts</button>
+                  </div>
+
+                  <div id="customAlertsStatus_${escapeHtml(item.id)}" class="mini-status">Ready</div>
+                </div>
+              `
+              : ""
+            }
+          </div>
+        `;
+      }).join("");
+
+      wireCalendarActionButtons();
+    }
+
+    function renderCalendarGrid() {
+      const year = state.calendarViewYear;
+      const month = state.calendarViewMonth;
+
+      calendarMonthLabelEl.textContent = formatMonthYear(year, month);
+
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = firstDay.getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      const cells = [];
+
+      for (let i = 0; i < startWeekday; i++) {
+        const day = daysInPrevMonth - startWeekday + i + 1;
+        cells.push({
+          day,
+          dateKey: toDateKey(year, month - 1, day),
+          otherMonth: true,
+        });
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        cells.push({
+          day,
+          dateKey: toDateKey(year, month, day),
+          otherMonth: false,
+        });
+      }
+
+      while (cells.length < 42) {
+        const day = cells.length - (startWeekday + daysInMonth) + 1;
+        cells.push({
+          day,
+          dateKey: toDateKey(year, month + 1, day),
+          otherMonth: true,
+        });
+      }
+
+      const today = new Date();
+      const todayKey = toDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+      calendarGridEl.innerHTML = cells.map((cell) => {
+        const items = getGridCalendarItemsForDate(cell.dateKey);
+        const visibleItems = items.slice(0, 3);
+        const slotClass = `slots-${Math.max(1, visibleItems.length || 1)}`;
+
+        const miniEventsHtml = visibleItems.map((item) => {
+          let cls = "user";
+          if (item.source === "chai") cls = "chai";
+          if (item.kind === "suggestion" && item.status === "pending") cls = "pending";
+
+          const label = item.title || "Untitled";
+          const prefix = item.time ? `${item.time} ` : "";
+
+          return `
+            <div class="calendar-mini-event ${cls}" data-gmail-id="${escapeHtml(item.gmail_id || "")}" data-date-key="${escapeHtml(cell.dateKey)}" data-item-id="${escapeHtml(item.id)}" title="${escapeHtml(label)}">
+              ${escapeHtml(prefix + label)}
+            </div>
+          `;
+        }).join("");
+
+        const moreHtml = items.length > 3
+          ? `<div class="calendar-more">+${items.length - 3} more</div>`
+          : "";
+
+        const selectedClass = state.selectedCalendarDate === cell.dateKey ? "selected" : "";
+        const otherMonthClass = cell.otherMonth ? "other-month" : "";
+        const todayClass = cell.dateKey === todayKey ? "today" : "";
+
+        return `
+          <div class="calendar-cell ${otherMonthClass} ${selectedClass} ${todayClass}" data-date="${escapeHtml(cell.dateKey)}">
+            <div class="calendar-day-number">${cell.day}</div>
+            <div class="calendar-events-mini ${slotClass}">
+              ${miniEventsHtml}
+              ${moreHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".calendar-cell").forEach((cell) => {
+        cell.addEventListener("click", async () => {
+          state.selectedCalendarDate = cell.dataset.date;
+          await loadUpcomingEventsOnly();
+          renderCalendarItems();
+        });
+      });
+
+      document.querySelectorAll(".calendar-mini-event").forEach((mini) => {
+        mini.addEventListener("click", async (event) => {
+          event.stopPropagation();
+          state.selectedCalendarDate = mini.dataset.dateKey;
+          await loadUpcomingEventsOnly();
+          renderCalendarItems();
+        });
+      });
+    }
+
+    function renderUpcomingEventsPanel() {
+      const items = state.calendarUpcomingItems.slice();
+
+      if (state.selectedCalendarDate) {
+        upcomingPanelTitleEl.textContent = `Events for ${state.selectedCalendarDate}`;
+        upcomingPanelSubtextEl.textContent = `${items.length} event(s) on selected date`;
+        clearCalendarFilterBtnEl.disabled = false;
+      } else {
+        upcomingPanelTitleEl.textContent = "Upcoming Events";
+        upcomingPanelSubtextEl.textContent = `${items.length} event(s) across all dates`;
+        clearCalendarFilterBtnEl.disabled = true;
+      }
+
+      if (!items.length) {
+        upcomingEventsListEl.innerHTML = `<div class="calendar-day-empty">No events to show.</div>`;
+        return;
+      }
+
+      upcomingEventsListEl.innerHTML = items.map((item) => {
+        const typeLabel = formatSuggestionType(item.suggestion_type || item.type || item.kind);
+        const sourceLabel = item.source === "chai" ? "CHAI" : "User";
+        const taskLabel = formatTaskType(item.task_type);
+        const when = [item.occurrence_date || item.date || "", item.time || "All day"].filter(Boolean).join(" • ");
+        const recurringLabel = item.recurrence ? `<span class="badge recurring">${escapeHtml(formatRecurrence(item.recurrence))}</span>` : "";
+
+        return `
+          <div class="upcoming-list-item" data-date-key="${escapeHtml(item.occurrence_date || item.date || "")}">
+            <div class="upcoming-list-item-top">
+              <div class="card-title">${escapeHtml(item.title || "Untitled")}</div>
+              <div class="upcoming-list-item-date">${escapeHtml(when)}</div>
+            </div>
+            <div class="card-text">${escapeHtml(item.description || item.source_reason || "")}</div>
+            <div class="card-badges">
+              <span class="badge ${item.source === "chai" ? "due" : "unread"}">${escapeHtml(sourceLabel)}</span>
+              <span class="badge low">${escapeHtml(typeLabel)}</span>
+              <span class="badge action">${escapeHtml(taskLabel)}</span>
+              ${item.is_completed ? `<span class="badge due">Completed</span>` : ""}
+              ${recurringLabel}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".upcoming-list-item").forEach((row) => {
+        row.addEventListener("click", async () => {
+          const dateKey = row.dataset.dateKey;
+          if (!dateKey) return;
+          state.selectedCalendarDate = dateKey;
+          await loadUpcomingEventsOnly();
+          renderCalendarItems();
+        });
+      });
+    }
+
+    function renderCalendarItems() {
+      renderCalendarGrid();
+      renderUpcomingEventsPanel();
+      renderSelectedDay();
+    }
+
+    async function loadUpcomingEventsOnly() {
+      try {
+        const options = {
+          sort: state.calendarUpcomingSort,
+        };
+
+        if (state.selectedCalendarDate) {
+          options.date = state.selectedCalendarDate;
+        }
+
+        const items = await window.chaiAPI.getUpcomingEventsData(options);
+        state.calendarUpcomingItems = Array.isArray(items) ? items : [];
+      } catch (_err) {
+        state.calendarUpcomingItems = [];
+      }
+    }
+
+    async function loadCalendarItems() {
+      try {
+        const fullItems = await window.chaiAPI.getCalendarItems({
+          sort: "due-date",
+          include_completed: true,
+          expand_recurring: true,
+        });
+
+        state.calendarItemsFull = Array.isArray(fullItems) ? fullItems : [];
+        await loadUpcomingEventsOnly();
+        renderCalendarItems();
+      } catch (_err) {
+        calendarGridEl.innerHTML = `<div class="empty-card">Failed to load calendar.</div>`;
+        upcomingEventsListEl.innerHTML = `<div class="calendar-day-empty">Failed to load upcoming events.</div>`;
+        selectedDayEventsEl.innerHTML = `<div class="calendar-day-empty">Failed to load selected day.</div>`;
+      }
+    }
+
+    async function createManualCalendarEvent() {
+      try {
+        calendarFormStatusEl.textContent = "Creating event...";
+
+        const recurrenceValue = calendarRecurrenceSelectEl.value || null;
+        const suggestionType = calendarSuggestionTypeSelectEl.value || "manual";
+
+        await window.chaiAPI.createManualCalendarEvent({
+          title: calendarTitleInputEl.value.trim(),
+          date: calendarDateInputEl.value,
+          time: calendarTimeInputEl.value || null,
+          description: calendarDescriptionInputEl.value.trim(),
+          task_type: calendarTaskTypeSelectEl.value,
+          suggestion_type: suggestionType,
+          recurrence: recurrenceValue,
+          push_to_google: calendarPushGoogleSelectEl.value === "true",
+        });
+
+        calendarTitleInputEl.value = "";
+        calendarDateInputEl.value = "";
+        calendarTimeInputEl.value = "";
+        calendarDescriptionInputEl.value = "";
+        calendarTaskTypeSelectEl.value = "completable";
+        calendarSuggestionTypeSelectEl.value = "manual";
+        calendarRecurrenceSelectEl.value = "";
+        calendarPushGoogleSelectEl.value = "true";
+
+        calendarFormStatusEl.textContent = "Event created";
+        await loadCalendarItems();
+      } catch (err) {
+        calendarFormStatusEl.textContent = "Create failed: " + err.message;
+      }
+    }
+
+    navDashboardBtnEl.addEventListener("click", () => setPage("dashboard"));
+
+    navPriorityBtnEl.addEventListener("click", async () => {
+      setPage("priority");
+      await loadSettings();
+    });
+
+    navCalendarBtnEl.addEventListener("click", async () => {
+      setPage("calendar");
+      await loadCalendarItems();
+    });
+
+    settingsBtnEl.addEventListener("click", async () => {
+      try {
+        await window.chaiAPI.openSettingsWindow();
+      } catch (err) {
+        alert("Could not open settings window: " + err.message);
+      }
+    });
+
+    sortSelectEl.addEventListener("change", async (event) => {
+      state.sort = event.target.value;
+      await loadDashboard();
+    });
+
+    filterSelectEl.addEventListener("change", async (event) => {
+      state.filter = event.target.value;
+      await loadDashboard();
+    });
+
+    viewModeSelectEl.addEventListener("change", async (event) => {
+      state.dashboardView = event.target.value;
+      localStorage.setItem("chai.dashboardView", state.dashboardView);
+      renderEmailList();
+      renderDetails();
+
+      if (state.dashboardView === "subject-full") {
+        prefetchVisibleEmailBodies();
+        if (state.selectedId) {
+          await ensureEmailBodyLoaded(state.selectedId);
+        }
+      }
+    });
+
+    searchInputEl.addEventListener("input", () => {
+      state.search = searchInputEl.value;
+      state.visibleItems = applyClientSearch(state.items);
+
+      if (
+        state.selectedId &&
+        !state.visibleItems.some((item) => item.gmail_id === state.selectedId)
+      ) {
+        state.selectedId = state.visibleItems[0]?.gmail_id || null;
+      }
+
+      renderEmailList();
+      renderDetails();
+      sidebarStatusEl.textContent = `Loaded ${state.visibleItems.length} emails`;
+    });
+
+    bindTagInput(priorityKeywordsTagInputEl, "priority_keywords");
+    bindTagInput(deprioritizedKeywordsTagInputEl, "deprioritized_keywords");
+    bindTagInput(vipContactsTagInputEl, "vip_contacts");
+    bindTagInput(importantContactsTagInputEl, "important_contacts");
+
+    unreadAlertsEnabledEl.addEventListener("change", () => {
+      state.emailAlertState.unread_enabled = unreadAlertsEnabledEl.checked;
+      renderEmailAlertEditors();
+    });
+
+    unrepliedAlertsEnabledEl.addEventListener("change", () => {
+      state.emailAlertState.unreplied_enabled = unrepliedAlertsEnabledEl.checked;
+      renderEmailAlertEditors();
+    });
+
+    unreadFrequencySelectEl.addEventListener("change", () => {
+      state.emailAlertState.unread_frequency_minutes = Number(unreadFrequencySelectEl.value || 60);
+    });
+
+    unrepliedFrequencySelectEl.addEventListener("change", () => {
+      state.emailAlertState.unreplied_frequency_minutes = Number(unrepliedFrequencySelectEl.value || 1440);
+    });
+
+    urgentThreshold4El.addEventListener("change", () => {
+      if (urgentThreshold4El.checked) state.emailAlertState.urgent_threshold = 4;
+    });
+
+    urgentThreshold5El.addEventListener("change", () => {
+      if (urgentThreshold5El.checked) state.emailAlertState.urgent_threshold = 5;
+    });
+
+    refreshBtnEl.addEventListener("click", refreshNow);
+    savePriorityBtnEl.addEventListener("click", savePrioritySettings);
+    reloadPriorityBtnEl.addEventListener("click", loadSettings);
+    createCalendarEventBtnEl.addEventListener("click", createManualCalendarEvent);
+
+    calendarPrevBtnEl.addEventListener("click", () => {
+      state.calendarViewMonth -= 1;
+      if (state.calendarViewMonth < 0) {
+        state.calendarViewMonth = 11;
+        state.calendarViewYear -= 1;
+      }
+      renderCalendarItems();
+    });
+
+    calendarNextBtnEl.addEventListener("click", () => {
+      state.calendarViewMonth += 1;
+      if (state.calendarViewMonth > 11) {
+        state.calendarViewMonth = 0;
+        state.calendarViewYear += 1;
+      }
+      renderCalendarItems();
+    });
+
+    upcomingSortSelectEl.addEventListener("change", async (event) => {
+      state.calendarUpcomingSort = event.target.value;
+      await loadUpcomingEventsOnly();
+      renderCalendarItems();
+    });
+
+    clearCalendarFilterBtnEl.addEventListener("click", async () => {
+      state.selectedCalendarDate = null;
+      await loadUpcomingEventsOnly();
+      renderCalendarItems();
+    });
+
+    window.chaiAPI.onSyncComplete(async (result) => {
+      state.lastSyncSummary = result;
+      await loadDashboard();
+      await loadCalendarItems();
+    });
+
+    window.chaiAPI.onSyncError((message) => {
+      sidebarStatusEl.textContent = "Background sync error: " + message;
+    });
+
+    window.chaiAPI.onSyncStatus((payload) => {
+      if (payload?.state === "running") {
+        sidebarStatusEl.textContent = `Sync running (${payload.trigger || "background"}).`;
+      }
+    });
+
+    window.chaiAPI.onCalendarAlertsFired((payload) => {
+      if (payload?.count) {
+        sidebarStatusEl.textContent = `Calendar alerts fired: ${payload.count}`;
+      }
+    });
+
+    window.chaiAPI.onCalendarAlertsError((message) => {
+      sidebarStatusEl.textContent = "Calendar alert error: " + message;
+    });
+
+    async function init() {
+      viewModeSelectEl.value = state.dashboardView;
+      await loadSettings();
+      await loadDashboard();
+      await loadCalendarItems();
+      setPage("dashboard");
+
+      if (state.dashboardView === "subject-full" && state.selectedId) {
+        await ensureEmailBodyLoaded(state.selectedId);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

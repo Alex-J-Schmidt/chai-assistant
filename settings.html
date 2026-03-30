@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CHAI Settings</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --line: #dbe3ee;
+      --text: #18212b;
+      --muted: #66758a;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --yellow: #b45309;
+      --yellow-soft: #fef3c7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px 30px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .subtext {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafcff;
+      margin-bottom: 12px;
+    }
+
+    .option input[type="checkbox"] {
+      margin-top: 2px;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .option-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .option-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+
+    .btn-danger {
+      color: var(--red);
+      border-color: #f1caca;
+      background: #fff5f5;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafcff;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid #f3e2a1;
+      border-radius: 12px;
+      background: #fffbea;
+      color: #7a5b00;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .success-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid #bde8c9;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: #176534;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .warning-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid #f3e2a1;
+      border-radius: 12px;
+      background: var(--yellow-soft);
+      color: #7a5b00;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .alert-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-row {
+      display: grid;
+      grid-template-columns: 1fr 160px auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fafcff;
+    }
+
+    .alert-row input,
+    .alert-row select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .empty-note {
+      padding: 14px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      background: white;
+    }
+
+    .google-status-good {
+      border-color: #bde8c9;
+      background: var(--green-soft);
+      color: #176534;
+    }
+
+    .google-status-warn {
+      border-color: #f3e2a1;
+      background: var(--yellow-soft);
+      color: #7a5b00;
+    }
+
+    @media (max-width: 720px) {
+      .alert-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>CHAI Settings</h1>
+      <p class="subtext">
+        Manage notifications, automatic email-to-calendar behavior, default calendar alerts, and your Google connection.
+      </p>
+
+      <div class="section" style="margin-top: 0; padding-top: 0; border-top: 0;">
+        <h2>Google connection</h2>
+        <div class="helper">
+          Use this button to connect Gmail and Google Calendar. This saves the token in the correct Electron app data folder automatically.
+        </div>
+
+        <div id="googleStatusBox" class="status">Checking Google connection...</div>
+
+        <div class="actions">
+          <button id="connectGoogleBtn" class="btn-primary">Connect Google</button>
+          <button id="reloadGoogleStatusBtn">Check Status Again</button>
+        </div>
+
+        <div class="warning-note">
+          Make sure your <strong>.env</strong> file includes <strong>GOOGLE_CLIENT_ID</strong>, <strong>GOOGLE_CLIENT_SECRET</strong>, and <strong>GOOGLE_REDIRECT_URI</strong>, and that the same redirect URI is added in your Google Cloud OAuth client.
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Notifications</h2>
+
+        <label class="option">
+          <input type="checkbox" id="popupNotificationsEnabled" />
+          <div>
+            <div class="option-title">Popup notifications</div>
+            <div class="option-desc">Show desktop popups for unread priority alerts and calendar alerts.</div>
+          </div>
+        </label>
+
+        <label class="option">
+          <input type="checkbox" id="audioNotificationsEnabled" />
+          <div>
+            <div class="option-title">Audio notifications</div>
+            <div class="option-desc">Play sound for priority 5 unread alerts and calendar alerts.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="section">
+        <h2>Calendar automation</h2>
+
+        <label class="option">
+          <input type="checkbox" id="autoAddDueDateEventsEnabled" />
+          <div>
+            <div class="option-title">Auto-add due-date emails to calendar</div>
+            <div class="option-desc">When CHAI detects an email due date, automatically create a calendar event linked back to that email.</div>
+          </div>
+        </label>
+
+        <label class="option">
+          <input type="checkbox" id="calendarAlertsEnabled" />
+          <div>
+            <div class="option-title">Enable calendar alerts</div>
+            <div class="option-desc">Allow CHAI to send alerts before calendar events and keep reminding for overdue completable tasks.</div>
+          </div>
+        </label>
+
+        <label class="option">
+          <input type="checkbox" id="calendarAlertsApplyToAllEvents" />
+          <div>
+            <div class="option-title">Apply default alerts to all calendar events</div>
+            <div class="option-desc">Use the general alert schedule below for all calendar events unless an individual event has custom alerts.</div>
+          </div>
+        </label>
+
+        <div class="note">
+          Non-completable tasks like meetings stop alerting after their scheduled time passes. Completable tasks can continue alerting when overdue until they are marked complete.
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Default calendar alerts</h2>
+        <div class="helper">
+          Add as many alert timings as you want. Example: 1 week before, 2 days before, 1 day before, or 1 hour before.
+        </div>
+
+        <div id="defaultCalendarAlertsList" class="alert-list"></div>
+
+        <div class="actions">
+          <button id="addDefaultAlertBtn">Add Default Alert</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Email reply setup note</h2>
+        <div class="success-note">
+          If replying to email fails with an authentication scope error, reconnect the Google account with Gmail send permission enabled. This new Connect Google flow requests <strong>gmail.readonly</strong>, <strong>gmail.send</strong>, and <strong>calendar.events</strong>.
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="saveSettingsBtn" class="btn-primary">Save Settings</button>
+        <button id="reloadSettingsBtn">Reload</button>
+      </div>
+
+      <div id="settingsStatus" class="status">Settings ready</div>
+    </div>
+  </div>
+
+  <script>
+    const popupNotificationsEnabledEl = document.getElementById("popupNotificationsEnabled");
+    const audioNotificationsEnabledEl = document.getElementById("audioNotificationsEnabled");
+    const autoAddDueDateEventsEnabledEl = document.getElementById("autoAddDueDateEventsEnabled");
+    const calendarAlertsEnabledEl = document.getElementById("calendarAlertsEnabled");
+    const calendarAlertsApplyToAllEventsEl = document.getElementById("calendarAlertsApplyToAllEvents");
+    const defaultCalendarAlertsListEl = document.getElementById("defaultCalendarAlertsList");
+    const addDefaultAlertBtnEl = document.getElementById("addDefaultAlertBtn");
+    const saveSettingsBtnEl = document.getElementById("saveSettingsBtn");
+    const reloadSettingsBtnEl = document.getElementById("reloadSettingsBtn");
+    const settingsStatusEl = document.getElementById("settingsStatus");
+
+    const googleStatusBoxEl = document.getElementById("googleStatusBox");
+    const connectGoogleBtnEl = document.getElementById("connectGoogleBtn");
+    const reloadGoogleStatusBtnEl = document.getElementById("reloadGoogleStatusBtn");
+
+    let currentSettings = null;
+    let defaultAlertRows = [];
+
+    function uniqueId(prefix = "alert") {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function minutesToRowParts(minutesBefore) {
+      const minutes = Number(minutesBefore || 0);
+
+      if (minutes > 0 && minutes % 10080 === 0) {
+        return { amount: String(minutes / 10080), unit: "weeks" };
+      }
+      if (minutes > 0 && minutes % 1440 === 0) {
+        return { amount: String(minutes / 1440), unit: "days" };
+      }
+      if (minutes > 0 && minutes % 60 === 0) {
+        return { amount: String(minutes / 60), unit: "hours" };
+      }
+
+      return { amount: String(minutes || 0), unit: "minutes" };
+    }
+
+    function rowPartsToMinutes(amount, unit) {
+      const num = Number(amount);
+
+      if (!Number.isFinite(num) || num < 0) return null;
+
+      if (unit === "weeks") return Math.round(num * 10080);
+      if (unit === "days") return Math.round(num * 1440);
+      if (unit === "hours") return Math.round(num * 60);
+      return Math.round(num);
+    }
+
+    function buildAlertLabel(amount, unit) {
+      const num = Number(amount);
+
+      if (!Number.isFinite(num) || num < 0) return "";
+
+      if (unit === "weeks") return `${num} week${num === 1 ? "" : "s"} before`;
+      if (unit === "days") return `${num} day${num === 1 ? "" : "s"} before`;
+      if (unit === "hours") return `${num} hour${num === 1 ? "" : "s"} before`;
+      return `${num} minute${num === 1 ? "" : "s"} before`;
+    }
+
+    function renderDefaultAlertRows() {
+      if (!defaultAlertRows.length) {
+        defaultCalendarAlertsListEl.innerHTML = `
+          <div class="empty-note">No default alerts added yet.</div>
+        `;
+        return;
+      }
+
+      defaultCalendarAlertsListEl.innerHTML = defaultAlertRows.map((row) => `
+        <div class="alert-row" data-id="${row.id}">
+          <input
+            type="number"
+            min="0"
+            step="1"
+            class="alert-amount-input"
+            value="${row.amount}"
+            placeholder="Number"
+          />
+
+          <select class="alert-unit-select">
+            <option value="minutes" ${row.unit === "minutes" ? "selected" : ""}>minutes before</option>
+            <option value="hours" ${row.unit === "hours" ? "selected" : ""}>hours before</option>
+            <option value="days" ${row.unit === "days" ? "selected" : ""}>days before</option>
+            <option value="weeks" ${row.unit === "weeks" ? "selected" : ""}>weeks before</option>
+          </select>
+
+          <button class="btn-danger remove-alert-btn">Remove</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".remove-alert-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rowEl = btn.closest(".alert-row");
+          const id = rowEl.dataset.id;
+          defaultAlertRows = defaultAlertRows.filter((row) => row.id !== id);
+          renderDefaultAlertRows();
+        });
+      });
+
+      document.querySelectorAll(".alert-amount-input").forEach((input) => {
+        input.addEventListener("input", () => {
+          const rowEl = input.closest(".alert-row");
+          const id = rowEl.dataset.id;
+          const row = defaultAlertRows.find((item) => item.id === id);
+          if (!row) return;
+          row.amount = input.value;
+        });
+      });
+
+      document.querySelectorAll(".alert-unit-select").forEach((select) => {
+        select.addEventListener("change", () => {
+          const rowEl = select.closest(".alert-row");
+          const id = rowEl.dataset.id;
+          const row = defaultAlertRows.find((item) => item.id === id);
+          if (!row) return;
+          row.unit = select.value;
+        });
+      });
+    }
+
+    function setDefaultAlertRows(alerts) {
+      defaultAlertRows = (Array.isArray(alerts) ? alerts : []).map((alert) => {
+        const parts = minutesToRowParts(alert.minutes_before);
+        return {
+          id: alert.id || uniqueId("default"),
+          amount: parts.amount,
+          unit: parts.unit,
+        };
+      });
+
+      renderDefaultAlertRows();
+    }
+
+    function collectDefaultAlerts() {
+      const alerts = [];
+
+      for (const row of defaultAlertRows) {
+        const minutesBefore = rowPartsToMinutes(row.amount, row.unit);
+        if (minutesBefore === null) continue;
+
+        alerts.push({
+          id: row.id || uniqueId("default"),
+          minutes_before: minutesBefore,
+          label: buildAlertLabel(row.amount, row.unit),
+        });
+      }
+
+      alerts.sort((a, b) => b.minutes_before - a.minutes_before);
+      return alerts;
+    }
+
+    function loadSettingsIntoForm(settings) {
+      popupNotificationsEnabledEl.checked =
+        settings.popup_notifications_enabled !== false;
+
+      audioNotificationsEnabledEl.checked =
+        settings.audio_notifications_enabled !== false;
+
+      autoAddDueDateEventsEnabledEl.checked =
+        settings.auto_add_due_date_events_enabled !== false;
+
+      calendarAlertsEnabledEl.checked =
+        settings.calendar_alerts_enabled !== false;
+
+      calendarAlertsApplyToAllEventsEl.checked =
+        settings.calendar_alerts_apply_to_all_events !== false;
+
+      setDefaultAlertRows(settings.default_calendar_alerts || []);
+    }
+
+    function renderGoogleStatus(status) {
+      googleStatusBoxEl.className = "status";
+
+      if (!status || !status.has_tokens) {
+        googleStatusBoxEl.classList.add("google-status-warn");
+        googleStatusBoxEl.innerHTML = `
+          <strong>Not connected.</strong><br />
+          Click <strong>Connect Google</strong> and sign in.
+        `;
+        return;
+      }
+
+      if (status.connected) {
+        googleStatusBoxEl.classList.add("google-status-good");
+        googleStatusBoxEl.innerHTML = `
+          <strong>Connected.</strong><br />
+          Gmail and Google Calendar permissions are in place.
+        `;
+        return;
+      }
+
+      googleStatusBoxEl.classList.add("google-status-warn");
+      googleStatusBoxEl.innerHTML = `
+        <strong>Partially connected.</strong><br />
+        Missing permissions:<br />
+        ${status.missing_scopes.map((scope) => `• ${scope}`).join("<br />")}<br /><br />
+        Click <strong>Connect Google</strong> again to fix this.
+      `;
+    }
+
+    async function loadGoogleStatus() {
+      try {
+        googleStatusBoxEl.textContent = "Checking Google connection...";
+        const status = await window.chaiAPI.getGoogleConnectionStatus();
+        renderGoogleStatus(status);
+      } catch (err) {
+        googleStatusBoxEl.className = "status google-status-warn";
+        googleStatusBoxEl.textContent = "Failed to load Google status: " + err.message;
+      }
+    }
+
+    async function connectGoogle() {
+      try {
+        connectGoogleBtnEl.disabled = true;
+        reloadGoogleStatusBtnEl.disabled = true;
+        googleStatusBoxEl.className = "status";
+        googleStatusBoxEl.textContent = "Opening Google sign-in...";
+
+        const status = await window.chaiAPI.connectGoogle();
+        renderGoogleStatus(status);
+        settingsStatusEl.textContent = "Google connected successfully";
+      } catch (err) {
+        googleStatusBoxEl.className = "status google-status-warn";
+        googleStatusBoxEl.textContent = "Google connection failed: " + err.message;
+        settingsStatusEl.textContent = "Google connection failed";
+      } finally {
+        connectGoogleBtnEl.disabled = false;
+        reloadGoogleStatusBtnEl.disabled = false;
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        settingsStatusEl.textContent = "Loading settings...";
+        const settings = await window.chaiAPI.getSettings();
+        currentSettings = settings;
+        loadSettingsIntoForm(settings);
+        settingsStatusEl.textContent = "Settings loaded";
+      } catch (err) {
+        settingsStatusEl.textContent = "Failed to load settings: " + err.message;
+      }
+    }
+
+    async function saveSettings() {
+      try {
+        saveSettingsBtnEl.disabled = true;
+        settingsStatusEl.textContent = "Saving settings...";
+
+        const existing = currentSettings || await window.chaiAPI.getSettings();
+
+        const saved = await window.chaiAPI.saveSettings({
+          ...existing,
+          popup_notifications_enabled: popupNotificationsEnabledEl.checked,
+          audio_notifications_enabled: audioNotificationsEnabledEl.checked,
+          auto_add_due_date_events_enabled: autoAddDueDateEventsEnabledEl.checked,
+          calendar_alerts_enabled: calendarAlertsEnabledEl.checked,
+          calendar_alerts_apply_to_all_events: calendarAlertsApplyToAllEventsEl.checked,
+          default_calendar_alerts: collectDefaultAlerts(),
+        });
+
+        currentSettings = saved;
+        loadSettingsIntoForm(saved);
+        settingsStatusEl.textContent = "Settings saved";
+      } catch (err) {
+        settingsStatusEl.textContent = "Failed to save settings: " + err.message;
+      } finally {
+        saveSettingsBtnEl.disabled = false;
+      }
+    }
+
+    addDefaultAlertBtnEl.addEventListener("click", () => {
+      defaultAlertRows.push({
+        id: uniqueId("default"),
+        amount: "1",
+        unit: "days",
+      });
+      renderDefaultAlertRows();
+    });
+
+    connectGoogleBtnEl.addEventListener("click", connectGoogle);
+    reloadGoogleStatusBtnEl.addEventListener("click", loadGoogleStatus);
+    saveSettingsBtnEl.addEventListener("click", saveSettings);
+    reloadSettingsBtnEl.addEventListener("click", loadSettings);
+
+    window.chaiAPI.onGoogleConnectionChanged((status) => {
+      renderGoogleStatus(status);
+    });
+
+    loadSettings();
+    loadGoogleStatus();
+  </script>
+</body>
+</html>
